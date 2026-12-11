@@ -2,55 +2,41 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
 import './App.css'
 
-// ============================================
-// CAMBIOS PARA USAR ESTE PROYECTO EN OTRO
-// ============================================
-// Aquí se cambia la información de cada sección.
-// No necesitas cambiar las funciones de abajo si tus datos usan
-// crear, editar, eliminar y tablas normales.
+// CAMBIAR: configura las entidades, rutas y campos de esta aplicación.
 
 const entidades = [
-  // CAMBIAR: el título y la ruta de esta sección.
-  // El endpoint debe coincidir con una ruta de tu API.
+  // CAMBIAR: reemplaza el título y endpoint por los de la entidad cliente.
   {
     titulo: 'Clientes',
     endpoint: '/clientes',
-    // CAMBIAR: los campos que quieres guardar.
-    // nombre: nombre exacto que usa tu API.
-    // etiqueta: texto que verá el usuario.
-    // requerido: true obliga a llenar el campo.
+    // CAMBIAR: reemplaza nombre por el campo de la API y etiqueta por el texto mostrado.
     campos: [
-      { nombre: 'cedula', etiqueta: 'Cédula', requerido: true },
-      { nombre: 'direccion', etiqueta: 'Dirección', requerido: true },
-      { nombre: 'telefono', etiqueta: 'Teléfono', requerido: true },
+      { nombre: 'cedula', etiqueta: 'Cédula' },
+      { nombre: 'direccion', etiqueta: 'Dirección' },
+      { nombre: 'telefono', etiqueta: 'Teléfono' },
     ],
   },
   {
     titulo: 'Coches',
     endpoint: '/coches',
-    // CAMBIAR: agrega, quita o reemplaza estos campos.
-    // tipo 'number' crea un campo numérico.
-    // tipo 'file' permite elegir un archivo.
+    // CAMBIAR: agrega, quita o reemplaza campos; usa tipo para definir el tipo de entrada.
     campos: [
-      { nombre: 'marca', etiqueta: 'Marca', requerido: true },
-      { nombre: 'modelo', etiqueta: 'Modelo', requerido: true },
-      { nombre: 'color', etiqueta: 'Color', requerido: true },
-      { nombre: 'precio', etiqueta: 'Precio', tipo: 'number', requerido: true },
+      { nombre: 'marca', etiqueta: 'Marca' },
+      { nombre: 'modelo', etiqueta: 'Modelo' },
+      { nombre: 'color', etiqueta: 'Color' },
+      { nombre: 'precio', etiqueta: 'Precio', tipo: 'number' },
       {
         nombre: 'cliente_id',
         etiqueta: 'Cliente',
         tipo: 'select',
-        requerido: true,
-        // CAMBIAR: ruta que entrega la lista para este selector.
+        // CAMBIAR: reemplaza esta ruta por la lista usada por el selector.
         endpoint: '/clientes',
-        // CAMBIAR: qué información se mostrará en el selector.
+        // CAMBIAR: reemplaza esta función por el texto que debe mostrar cada opción.
         opcion: (cliente) => cliente.cedula,
       },
       { nombre: 'foto', etiqueta: 'Foto', tipo: 'file', aceptar: 'image/*' },
     ],
-    // CAMBIAR: columnas que aparecerán en la tabla.
-    // Si solo quieres mostrar un campo, usa nombre y etiqueta.
-    // Usa valor cuando necesites mostrar información diferente.
+    // CAMBIAR: reemplaza estas columnas por los datos que deben mostrarse en la tabla.
     columnas: [
       { etiqueta: 'Foto', valor: (coche) => coche.foto && <img src={coche.foto} alt={`${coche.marca} ${coche.modelo}`} /> },
       { nombre: 'marca', etiqueta: 'Marca' },
@@ -59,8 +45,7 @@ const entidades = [
       { nombre: 'precio', etiqueta: 'Precio' },
       { etiqueta: 'Cliente', valor: (coche) => coche.cliente?.cedula || '' },
     ],
-    // NO CAMBIAR: esta parte prepara archivos para enviarlos a la API.
-    // Solo cambia esta parte si tu API recibe archivos de otra forma.
+    // CAMBIAR: reemplaza esta función si la API recibe archivos con otro formato.
     enviar: (form, editId) => {
       const datos = new FormData()
       for (const [nombre, valor] of Object.entries(form)) {
@@ -73,10 +58,9 @@ const entidades = [
   {
     titulo: 'Revisiones',
     endpoint: '/revisiones',
-    // CAMBIAR: estos campos representan la información de esta sección.
-    // tipo 'checkbox' crea una opción de sí/no.
+    // CAMBIAR: reemplaza estos campos por los datos que guarda la revisión.
     campos: [
-      { nombre: 'codigo', etiqueta: 'Código', requerido: true },
+      { nombre: 'codigo', etiqueta: 'Código' },
       { nombre: 'aceite', etiqueta: 'Aceite', tipo: 'checkbox' },
       { nombre: 'filtro', etiqueta: 'Filtro', tipo: 'checkbox' },
       { nombre: 'frenos', etiqueta: 'Frenos', tipo: 'checkbox' },
@@ -84,14 +68,13 @@ const entidades = [
         nombre: 'coche_id',
         etiqueta: 'Coche',
         tipo: 'select',
-        requerido: true,
-        // CAMBIAR: ruta de la lista relacionada.
+        // CAMBIAR: reemplaza esta ruta por la lista usada por el selector.
         endpoint: '/coches',
-        // CAMBIAR: texto que aparecerá para cada opción.
+        // CAMBIAR: reemplaza esta función por el texto que debe mostrar cada opción.
         opcion: (coche) => `${coche.marca} ${coche.modelo}`,
       },
     ],
-    // CAMBIAR: columnas visibles en la tabla.
+    // CAMBIAR: reemplaza estas columnas por los datos que deben mostrarse en la tabla.
     columnas: [
       { nombre: 'codigo', etiqueta: 'Código' },
       { nombre: 'aceite', etiqueta: 'Aceite', valor: (revision) => revision.aceite ? 'Sí' : 'No' },
@@ -102,11 +85,7 @@ const entidades = [
   },
 ]
 
-// ============================================
-// FUNCIONES PRINCIPALES: NO CAMBIAR
-// ============================================
-// Estas funciones hacen funcionar el crear, editar, eliminar y cargar datos.
-// Solo deben cambiarse si la API funciona de manera diferente.
+// Estas funciones mantienen crear, editar, eliminar y cargar datos.
 
 function Crud({ config }) {
   const [datos, setDatos] = useState([])
@@ -116,7 +95,7 @@ function Crud({ config }) {
   const [error, setError] = useState('')
 
   const cargar = useCallback(async () => {
-    // Busca los datos principales y las listas de los selectores.
+    // Carga los datos principales y las listas de los selectores.
     const consultas = config.campos
       .filter((campo) => campo.endpoint)
       .map((campo) => api(campo.endpoint).then((items) => [campo.nombre, items]))
@@ -135,13 +114,13 @@ function Crud({ config }) {
   }, [config])
 
   useEffect(() => {
-    // La carga inicial sincroniza el componente con los datos de la API.
+    // Sincroniza la carga inicial con los datos de la API.
     // oxlint-disable-next-line react/set-state-in-effect
     cargar()
   }, [cargar])
 
   function cambiar(e) {
-    // Guarda lo que el usuario escribe o selecciona.
+    // Guarda el valor escrito o seleccionado.
     const { name, type, checked, value, files } = e.target
     setForm({
       ...form,
@@ -150,7 +129,7 @@ function Crud({ config }) {
   }
 
   async function guardar(e) {
-    // Guarda datos nuevos o actualiza uno existente.
+    // Crea un registro o actualiza el registro seleccionado.
     e.preventDefault()
     setError('')
 
@@ -169,7 +148,7 @@ function Crud({ config }) {
   }
 
   function editar(item) {
-    // Copia los datos del registro seleccionado al formulario.
+    // Copia el registro seleccionado al formulario.
     setEditId(item.id)
     setForm(
       Object.fromEntries(
@@ -198,7 +177,7 @@ function Crud({ config }) {
 
   const columnas = config.columnas || config.campos
 
-  // NO CAMBIAR: esta parte muestra el formulario y la tabla.
+  // Muestra el formulario y la tabla.
   return (
     <section>
       <h2>{config.titulo}</h2>
@@ -236,7 +215,7 @@ function Crud({ config }) {
   )
 }
 
-// NO CAMBIAR: este componente decide qué tipo de campo mostrar.
+// Muestra el componente correspondiente al tipo de campo.
 function Campo({ campo, valor, opciones = [], onChange }) {
   if (campo.tipo === 'checkbox') {
     return (
@@ -249,7 +228,7 @@ function Campo({ campo, valor, opciones = [], onChange }) {
 
   if (campo.tipo === 'select') {
     return (
-      <select name={campo.nombre} value={valor} onChange={onChange} required={campo.requerido}>
+      <select name={campo.nombre} value={valor} onChange={onChange}>
         <option value="">Seleccione {campo.etiqueta.toLowerCase()}</option>
         {opciones.map((opcion) => (
           <option key={opcion.id} value={opcion.id}>{campo.opcion(opcion)}</option>
@@ -266,24 +245,23 @@ function Campo({ campo, valor, opciones = [], onChange }) {
       placeholder={campo.etiqueta}
       type={campo.tipo || 'text'}
       accept={campo.aceptar}
-      required={campo.requerido}
     />
   )
 }
 
-// NO CAMBIAR: crea el formulario vacío usando la configuración anterior.
+// Crea el formulario vacío usando la configuración de campos.
 function crearFormulario(campos) {
   return Object.fromEntries(
     campos.map((campo) => [campo.nombre, campo.tipo === 'checkbox' ? false : '']),
   )
 }
 
-// CAMBIAR: el título principal de tu aplicación.
+// CAMBIAR: reemplaza el título principal de la aplicación.
 function App() {
   return (
     <main>
       <h1>Gestión de vehículos</h1>
-      {/* NO CAMBIAR: muestra automáticamente todas las entidades configuradas. */}
+      {/* Muestra automáticamente todas las entidades configuradas. */}
       {entidades.map((entidad) => <Crud key={entidad.endpoint} config={entidad} />)}
     </main>
   )

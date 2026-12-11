@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class CocheController extends Controller
 {
-    // CAMBIAR: si quieres borrar fotos de otra carpeta o servicio.
+    // CAMBIAR: reemplaza esta lógica si las fotos se guardan en otro servicio.
     private function borrarFoto($urlFoto)
     {
         if (empty($urlFoto) || !str_contains($urlFoto, 'res.cloudinary.com')) {
@@ -35,7 +35,7 @@ class CocheController extends Controller
 
     public function index()
     {
-        // CAMBIAR: relaciones que quieres cargar al listar coches.
+        // CAMBIAR: agrega o elimina relaciones si el listado debe mostrar otros datos.
         $coches = Coche::with(['cliente', 'revisiones'])->get();
 
         return response()->json($coches, 200);
@@ -43,28 +43,28 @@ class CocheController extends Controller
 
     public function store(Request $request)
     {
-        // CAMBIAR: nombres y validaciones de los campos del coche.
-        $datos = $request->validate([
-            'marca' => 'required|string|max:80',
-            'modelo' => 'required|string|max:80',
-            'color' => 'required|string|max:40',
-            'precio' => 'required|numeric|min:0',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'cliente_id' => 'required|exists:clientes,id',
+        // CAMBIAR: reemplaza estos nombres por los campos permitidos del coche.
+        $datos = $request->only([
+            'marca',
+            'modelo',
+            'color',
+            'precio',
+            'foto',
+            'cliente_id',
         ]);
 
         $foto = $request->file('foto');
         unset($datos['foto']);
 
         if ($foto) {
-            // CAMBIAR: credenciales en config/services.php.
+            // CAMBIAR: configura las credenciales de Cloudinary en config/services.php.
             $cloudinary = new Cloudinary([
                 'cloud' => config('services.cloudinary'),
                 'url' => ['secure' => true],
             ]);
 
             $resultado = $cloudinary->uploadApi()->upload($foto->getRealPath(), [
-                // CAMBIAR: carpeta donde se guardan las fotos.
+                // CAMBIAR: reemplaza esta carpeta si las fotos deben guardarse en otra ubicación.
                 'folder' => 'examen/fotos_coches',
                 'resource_type' => 'image',
             ]);
@@ -79,7 +79,7 @@ class CocheController extends Controller
 
     public function show($id)
     {
-        // CAMBIAR: relaciones que quieres mostrar al buscar un coche.
+        // CAMBIAR: agrega o elimina relaciones si la consulta individual debe mostrar otros datos.
         $coche = Coche::with(['cliente', 'revisiones'])->findOrFail($id);
 
         return response()->json($coche, 200);
@@ -89,14 +89,14 @@ class CocheController extends Controller
     {
         $coche = Coche::findOrFail($id);
 
-        // CAMBIAR: usa los mismos campos y validaciones que en store().
-        $datos = $request->validate([
-            'marca' => 'required|string|max:80',
-            'modelo' => 'required|string|max:80',
-            'color' => 'required|string|max:40',
-            'precio' => 'required|numeric|min:0',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'cliente_id' => 'required|exists:clientes,id',
+        // CAMBIAR: reemplaza estos nombres por los campos editables del coche.
+        $datos = $request->only([
+            'marca',
+            'modelo',
+            'color',
+            'precio',
+            'foto',
+            'cliente_id',
         ]);
 
         $foto = $request->file('foto');
@@ -105,14 +105,14 @@ class CocheController extends Controller
         if ($foto) {
             $this->borrarFoto($coche->foto);
 
-            // CAMBIAR: credenciales en config/services.php.
+            // CAMBIAR: configura las credenciales de Cloudinary en config/services.php.
             $cloudinary = new Cloudinary([
                 'cloud' => config('services.cloudinary'),
                 'url' => ['secure' => true],
             ]);
 
             $resultado = $cloudinary->uploadApi()->upload($foto->getRealPath(), [
-                // CAMBIAR: carpeta donde se guardan las fotos.
+                // CAMBIAR: reemplaza esta carpeta si las fotos deben guardarse en otra ubicación.
                 'folder' => 'examen/fotos_coches',
                 'resource_type' => 'image',
             ]);

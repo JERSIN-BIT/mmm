@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
-    // CAMBIAR: relación que quieres cargar al listar clientes.
+    // CAMBIAR: agrega o elimina relaciones si el listado debe mostrar otros datos.
     public function index()
     {
         $clientes = Cliente::with('coches.revisiones')->get();
@@ -18,21 +18,19 @@ class ClienteController extends Controller
 
     public function store(Request $request)
     {
-        // CAMBIAR: nombres y validaciones de los campos del cliente.
-        $validated = $request->validate([
-            'cedula' => 'required|string|unique:clientes,cedula',
-            'direccion' => 'required|string|max:150',
-            'telefono' => 'required|string',
-        ]);
-
-        $cliente = Cliente::create($validated);
+        // CAMBIAR: reemplaza estos nombres por los campos permitidos del cliente.
+        $cliente = Cliente::create($request->only([
+            'cedula',
+            'direccion',
+            'telefono',
+        ]));
 
         return response()->json($cliente->load('coches.revisiones'), 201);
     }
 
     public function show($id)
     {
-        // CAMBIAR: relaciones que quieres mostrar al buscar un cliente.
+        // CAMBIAR: agrega o elimina relaciones si la consulta individual debe mostrar otros datos.
         $cliente = Cliente::with('coches.revisiones')->findOrFail($id);
 
         return response()->json($cliente, 200);
@@ -42,14 +40,12 @@ class ClienteController extends Controller
     {
         $cliente = Cliente::findOrFail($id);
 
-        // CAMBIAR: usa los mismos campos y validaciones que en store().
-        $validated = $request->validate([
-            'cedula' => 'required|string|unique:clientes,cedula,' . $id,
-            'direccion' => 'required|string|max:150',
-            'telefono' => 'required|string',
-        ]);
-
-        $cliente->update($validated);
+        // CAMBIAR: reemplaza estos nombres por los campos editables del cliente.
+        $cliente->update($request->only([
+            'cedula',
+            'direccion',
+            'telefono',
+        ]));
 
         return response()->json($cliente->load('coches.revisiones'), 200);
     }
@@ -66,13 +62,10 @@ class ClienteController extends Controller
     {
         $cliente = Cliente::findOrFail($id);
 
-        // CAMBIAR: nombre del campo y tabla del coche relacionado.
-        $validated = $request->validate([
-            'coche_id' => 'required|exists:coches,id',
-        ]);
+        // CAMBIAR: reemplaza coche_id si el campo de relación usa otro nombre.
+        $coche = Coche::findOrFail($request->input('coche_id'));
 
-        $coche = Coche::findOrFail($validated['coche_id']);
-        // CAMBIAR: nombre de la relación definida en Coche.php.
+        // CAMBIAR: reemplaza cliente() si la relación de Coche usa otro nombre.
         $coche->cliente()->associate($cliente);
         $coche->save();
 

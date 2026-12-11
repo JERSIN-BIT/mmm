@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class RevisionController extends Controller
 {
-    // CAMBIAR: relación que quieres cargar al listar revisiones.
+    // CAMBIAR: agrega o elimina relaciones si el listado debe mostrar otros datos.
     public function index()
     {
         $revisiones = Revision::with('coche')->get();
@@ -17,23 +17,21 @@ class RevisionController extends Controller
 
     public function store(Request $request)
     {
-        // CAMBIAR: nombres y validaciones de los campos de la revisión.
-        $validated = $request->validate([
-            'codigo' => 'required|string|max:20|unique:revisiones,codigo',
-            'aceite' => 'required|boolean',
-            'filtro' => 'required|boolean',
-            'frenos' => 'required|boolean',
-            'coche_id' => 'required|exists:coches,id',
-        ]);
-
-        $revision = Revision::create($validated);
+        // CAMBIAR: reemplaza estos nombres por los campos permitidos de la revisión.
+        $revision = Revision::create($request->only([
+            'codigo',
+            'aceite',
+            'filtro',
+            'frenos',
+            'coche_id',
+        ]));
 
         return response()->json($revision->load('coche'), 201);
     }
 
     public function show($id)
     {
-        // CAMBIAR: relación que quieres mostrar al buscar una revisión.
+        // CAMBIAR: agrega o elimina relaciones si la consulta individual debe mostrar otros datos.
         $revision = Revision::with('coche')->findOrFail($id);
 
         return response()->json($revision, 200);
@@ -43,16 +41,14 @@ class RevisionController extends Controller
     {
         $revision = Revision::findOrFail($id);
 
-        // CAMBIAR: usa los mismos campos y validaciones que en store().
-        $validated = $request->validate([
-            'codigo' => 'required|string|max:20|unique:revisiones,codigo,' . $id,
-            'aceite' => 'required|boolean',
-            'filtro' => 'required|boolean',
-            'frenos' => 'required|boolean',
-            'coche_id' => 'required|exists:coches,id',
-        ]);
-
-        $revision->update($validated);
+        // CAMBIAR: reemplaza estos nombres por los campos editables de la revisión.
+        $revision->update($request->only([
+            'codigo',
+            'aceite',
+            'filtro',
+            'frenos',
+            'coche_id',
+        ]));
 
         return response()->json($revision->load('coche'), 200);
     }
